@@ -8,6 +8,7 @@ Failure to rescue (FTR) is the proportion of patients with a major complication 
 
 | Output | Definition |
 |---|---|
+| Input | Resections, patients with a major complication and deaths over 2 years; or resections and deaths (or mortality %) only, with major complications estimated from an expected proportion (default 32.9%) |
 | Reliability (R) | Share of the observed deviation from the reference that reflects persistent performance: R = σ²ᵤ / (σ²ᵤ + σ²ₑ + 1/[K·p(1 − p)]) |
 | Classification of the measure | Noise-dominated (R < 0.5), fair (0.5 ≤ R < 0.7), good (R ≥ 0.7) |
 | Reliability-adjusted FTR | Posterior median (95% credible interval) of the persistent FTR of the centre |

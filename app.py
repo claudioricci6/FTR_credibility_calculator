@@ -67,13 +67,38 @@ tab1, tab2 = st.tabs(["Assess a centre", "Plan the caseload"])
 # ---------------- Tab 1 ----------------
 with tab1:
     st.header("Centre input (2-year period)")
-    K = int(st.number_input("Patients with a major complication (Clavien–Dindo III–V, deaths included)", 1, 5000, 40, 1, key="K"))
-    deaths = int(st.number_input("Deaths among them (in-hospital or 30-day)", 0, 5000, 4, 1, key="deaths"))
+    mode = st.radio("Available data", ["Resections, major complications and deaths",
+                                       "Resections and deaths only (major complications estimated)"], key="mode")
+    vol = int(st.number_input("Pancreatic resections in the 2-year period", 1, 10000, 120, 1, key="vol"))
+    if mode.startswith("Resections, major"):
+        K = int(st.number_input("Patients with a major complication (Clavien–Dindo III–V, deaths included)", 1, 10000, 40, 1, key="K"))
+        estimated = False
+    else:
+        crate_c = st.number_input("Expected proportion of patients with a major complication (%)", 5.0, 80.0, 32.9, 0.1,
+                                  format="%.1f", key="crate_c") / 100
+        st.caption("Default 32.9%: Dutch Pancreatic Cancer Audit 2021–2025. Use your own audit value if available.")
+        K = max(1, int(round(vol * crate_c)))
+        estimated = True
+    dmode = st.radio("Mortality input", ["Number of deaths", "Mortality (%)"], horizontal=True, key="dmode")
+    if dmode == "Number of deaths":
+        deaths = int(st.number_input("Deaths (same definition as the reference FTR: 30-day or 90-day)", 0, 10000, 4, 1, key="deaths"))
+    else:
+        mort = st.number_input("Postoperative mortality (%) (same definition as the reference FTR)", 0.0, 100.0, 3.3, 0.1, format="%.2f", key="mort")
+        deaths = int(round(vol * mort / 100))
     if st.button("Calculate", type="primary"):
+        if K > vol:
+            st.error("Patients with a major complication cannot exceed the number of resections.")
+            st.stop()
         if deaths > K:
             st.error("The number of deaths cannot exceed the number of patients with a major complication "
                      "(every death is counted as a Clavien–Dindo grade V complication).")
             st.stop()
+        st.info(f"Data used: {vol} resections ({vol/2:.0f} per year), {K} patients with a major complication "
+                f"({100*K/vol:.1f}%){' — estimated' if estimated else ''}, {deaths} deaths "
+                f"(mortality {100*deaths/vol:.1f}%).")
+        if estimated:
+            st.caption("Major complications were estimated from volume; the observed FTR is therefore approximate "
+                       "(deaths / estimated patients with a major complication).")
         R = reliability(K, p_ref, SU, SE)
         r_med, r_lo, r_hi = summary(R)
         sh = shrunken_ftr(deaths, K, p_ref, D1.sigma_u.values, D1.sigma_e.values)
@@ -134,11 +159,11 @@ with tab1:
 # ---------------- Tab 2 ----------------
 with tab2:
     st.header("How many years of data does a centre need?")
-    vol = st.number_input("Pancreatic resections per year", 1, 1000, 40, 1)
-    crate = st.number_input("Proportion of patients with a major complication (%)", 5.0, 80.0, 32.9, 0.1, format="%.1f") / 100
+    vol2 = st.number_input("Pancreatic resections per year", 1, 1000, 40, 1, key="vol2")
+    crate = st.number_input("Proportion of patients with a major complication (%)", 5.0, 80.0, 32.9, 0.1, format="%.1f", key="crate2") / 100
     rows = []
     for y in (1, 2, 3, 4, 5):
-        Ky = vol * y * crate
+        Ky = vol2 * y * crate
         Rv = reliability(Ky, p_ref, SU, SE)
         rows.append({"Years of data": y, "Expected patients with major complication": round(Ky),
                      "Reliability (median)": round(float(np.median(Rv)), 2), "P(R ≥ 0.5)": f"{np.mean(Rv >= 0.5):.0%}"})
@@ -146,8 +171,8 @@ with tab2:
     k5 = np.median(k_needed(0.5, p_ref, SU, SE))
     k7 = np.median(k_needed(0.7, p_ref, SU, SE))
     st.markdown(
-        f"With **{vol}** resections per year, reliability 0.5 requires about **{k5/(vol*crate):.1f} years** of data "
-        f"and reliability 0.7 about **{k7/(vol*crate):.1f} years** (posterior medians). "
+        f"With **{vol2}** resections per year, reliability 0.5 requires about **{k5/(vol2*crate):.1f} years** of data "
+        f"and reliability 0.7 about **{k7/(vol2*crate):.1f} years** (posterior medians). "
         f"Maximum attainable reliability (infinite caseload): {np.median(ceiling(SU, SE)):.2f}."
     )
     st.caption("Reliability over periods longer than 2 years assumes that period-specific variation does not shrink with longer windows (conservative).")

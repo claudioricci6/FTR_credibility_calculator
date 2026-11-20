@@ -1,0 +1,21 @@
+Copyright (c) 2026 Claudio Ricci, University of Bologna. All rights reserved.
+
+This software, including the source code, the model parameters, the data files derived
+from the analysis and the accompanying documentation, is the intellectual property of
+Prof. Claudio Ricci, Department of Internal Medicine and Surgery (DIMEC), Alma Mater
+Studiorum, University of Bologna.
+
+The code is made publicly visible for transparency and scientific reproducibility only.
+No permission is granted to copy, modify, merge, publish, distribute, sublicense, sell,
+host, or create derivative works of this software, in whole or in part, without the prior
+written permission of the copyright holder.
+
+Use of the online calculator for non-commercial clinical, educational and research purposes
+is permitted, provided that the following publication is cited:
+Ricci C, et al. Minimum caseload for a reliable failure-to-rescue indicator after pancreatic
+resection: Bayesian analysis of public nationwide audit data.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IT IS NOT A MEDICAL DEVICE
+AND IS NOT INTENDED TO SUPPORT DECISIONS ON INDIVIDUAL PATIENTS.
+
+Contact: claudio.ricci6@unibo.it

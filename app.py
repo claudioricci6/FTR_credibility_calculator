@@ -107,6 +107,9 @@ with tab1:
         st.header("Reliability of the observed FTR")
         if r_med < 0.5:
             st.error(f"Noise-dominated (R = {r_med:.2f}): the observed FTR mostly reflects chance.")
+            st.caption("External validation (107 Texas hospitals, 2016–2019): in this range, crude FTR was not reproducible "
+                       "between periods and did not predict FTR or risk-adjusted mortality in the following period; "
+                       "the reliability-adjusted FTR reduced the prediction error.")
         elif r_med < 0.7:
             st.warning(f"Fair reliability (R = {r_med:.2f}): interpret with caution.")
         else:
@@ -189,8 +192,12 @@ with st.expander("Method"):
 - **Reliability-adjusted FTR**: posterior of the persistent FTR of the centre, with prior centred on the reference FTR
   (variance σ²ᵤ), period-specific deviation integrated out, and posterior draws weighted by the marginal likelihood of the centre's data.
 - Thresholds: 0.5 fair, 0.7 good reliability.
+- **External validation**: in 3678 pancreatic resections from 107 Texas hospitals (Inpatient Public Use Data File, 2016–2019),
+  the model predicted reliability below 0.5 for every hospital; as predicted, crude FTR was not reproducible between 2016–2017 and
+  2018–2019 and did not predict FTR or risk-adjusted mortality, whereas the reliability-adjusted FTR reduced the prediction error
+  (weighted RMSE 11.4 vs 17.3 percentage points).
 """
     )
 st.caption("Ricci C, et al. Minimum caseload for a reliable failure-to-rescue indicator after pancreatic resection: "
-           "Bayesian analysis of public nationwide audit data (submitted).")
+           "Bayesian derivation from nationwide audit data and external validation (submitted).")
 st.caption("All rights reserved © Prof. Claudio Ricci, University of Bologna.")

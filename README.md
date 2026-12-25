@@ -1,6 +1,6 @@
 # Failure-to-Rescue Reliability Calculator
 
-Code accompanying the manuscript *"Minimum caseload for a reliable failure-to-rescue indicator after pancreatic resection: Bayesian analysis of public nationwide audit data"* (Ricci C, et al.).
+Code accompanying the manuscript *"Minimum caseload for a reliable failure-to-rescue indicator after pancreatic resection: Bayesian derivation from nationwide audit data and external validation"* (Ricci C, et al.).
 
 Failure to rescue (FTR) is the proportion of patients with a major complication (Clavien–Dindo grade III–V) who die. Because its denominator is about one third of hospital volume, the observed FTR of many centres reflects chance more than quality. The calculator tells whether the FTR of a centre is **signal or noise**.
 
@@ -24,6 +24,10 @@ K = patients with a major complication in a 2-year period; p = reference FTR (Du
 
 Estimates are not adjusted for case mix. Enter 2-year cumulative data.
 
+## External validation
+
+The model was validated, without refitting, in 3678 pancreatic resections from 107 Texas hospitals (Texas Inpatient Public Use Data File, 2016–2019). It predicted reliability below 0.5 for every hospital (median 0.06). As predicted, crude FTR was not reproducible between 2016–2017 and 2018–2019 (Spearman ρ 0.04; predicted 0.17, 95% prediction interval −0.16 to 0.48) and did not predict FTR or risk-adjusted mortality in the following period, whereas the reliability-adjusted FTR reduced the weighted prediction error from 17.3 to 11.4 percentage points. The Texas records cannot be redistributed (THCIC data use agreement); only the code is provided.
+
 ## Contents
 
 - `app.py` – Streamlit calculator
@@ -33,7 +37,8 @@ Estimates are not adjusted for case mix. Enter 2-year cumulative data.
 - `analysis/extract_dpca.py`, `analysis/build_panel.py` – extraction of the DPCA indicators from the Zorginstituut open-data Excel files
 - `analysis/final_analysis.py` – complete analysis of the paper (primary, replication, prior sensitivity, Italian projection)
 - `analysis/export_draws.py` – export of the posterior draws used by the calculator
-- `analysis/figures.py` – Figures 1 and 2
+- `analysis/figures.py` – Figures 1 and 3 (Dutch reliability curve, Italian projection)
+- `analysis/extract_pancreatectomy.py`, `analysis/texas_validation.py` – external validation in the Texas Inpatient Public Use Data File
 
 ## Run locally
 
@@ -42,6 +47,6 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The analysis scripts additionally require `pymc`, `arviz`, `matplotlib` and `openpyxl`.
+The analysis scripts additionally require `pymc`, `arviz`, `matplotlib`, `openpyxl` and, for the validation, `statsmodels`.
 
 © Claudio Ricci, University of Bologna. All rights reserved. See `LICENSE`.

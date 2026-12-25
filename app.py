@@ -47,12 +47,10 @@ Estimates are not adjusted for case mix.
 st.sidebar.header("Model settings")
 preset = st.sidebar.selectbox(
     "Reference FTR",
-    ["Dutch audit, typical centre (8.7%)", "Italian PNE-derived (24.7%)", "Custom"],
+    ["Dutch audit, typical centre (8.7%)", "Custom"],
 )
 if preset.startswith("Dutch"):
     p_ref = 0.087
-elif preset.startswith("Italian"):
-    p_ref = 0.247
 else:
     p_ref = st.sidebar.number_input("Custom reference FTR (%)", 0.5, 60.0, 10.0, 0.1, format="%.1f") / 100
 st.sidebar.caption(
@@ -110,6 +108,10 @@ with tab1:
             st.caption("External validation (107 Texas hospitals, 2016–2019): in this range, crude FTR was not reproducible "
                        "between periods and did not predict FTR or risk-adjusted mortality in the following period; "
                        "the reliability-adjusted FTR reduced the prediction error.")
+            st.info("Recommendation: centres performing at least about 50 resections per year should report FTR over a "
+                    "rolling 5-year window, which reaches fair reliability at that volume (see the 'Plan the caseload' tab). "
+                    "Below about 30 resections per year, even 5 years of data are insufficient: use FTR for internal audit "
+                    "of each death after a complication, and report the reliability-adjusted estimate rather than the crude rate.")
         elif r_med < 0.7:
             st.warning(f"Fair reliability (R = {r_med:.2f}): interpret with caution.")
         else:
@@ -178,6 +180,8 @@ with tab2:
         f"and reliability 0.7 about **{k7/(vol2*crate):.1f} years** (posterior medians). "
         f"Maximum attainable reliability (infinite caseload): {np.median(ceiling(SU, SE)):.2f}."
     )
+    st.info("Recommendation of the study: with a rolling 5-year window, FTR reaches fair reliability (R ≥ 0.5) from about "
+            "50 resections per year; with a 2-year window, from about 120.")
     st.caption("Reliability over periods longer than 2 years assumes that period-specific variation does not shrink with longer windows (conservative).")
 
 st.divider()
@@ -187,8 +191,8 @@ with st.expander("Method"):
 - **Reliability** R = σ²ᵤ / (σ²ᵤ + σ²ₑ + 1/[K·p(1 − p)]), where σᵤ is the persistent between-centre SD of FTR (logit scale),
   σₑ the period-specific SD, K the number of patients with a major complication and p the reference FTR.
   R = 0.5 means that half of the observed deviation reflects true performance and half reflects chance.
-- **σᵤ and σₑ**: 4000 posterior draws of a Bayesian hierarchical binomial model fitted to the Dutch Pancreatic Cancer Audit
-  transparency data (15 centres, 2021–2022 and 2023–2024; σᵤ 0.46, 95% CrI 0.06–0.89). Their uncertainty is propagated to all outputs.
+- **σᵤ and σₑ**: 16000 posterior draws of a Bayesian hierarchical binomial model fitted to the Dutch Pancreatic Cancer Audit
+  transparency data (15 centres, 2021–2022 and 2023–2024; σᵤ 0.46, 95% CrI 0.07–0.90). Their uncertainty is propagated to all outputs.
 - **Reliability-adjusted FTR**: posterior of the persistent FTR of the centre, with prior centred on the reference FTR
   (variance σ²ᵤ), period-specific deviation integrated out, and posterior draws weighted by the marginal likelihood of the centre's data.
 - Thresholds: 0.5 fair, 0.7 good reliability.
